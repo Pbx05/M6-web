@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import BotonFavorito from '@/components/BotonFavorito';
 
 async function getPelicula(slug) {
   const baseUrl = process.env.NEXT_PUBLIC_URL_API || 'http://localhost:3000';
@@ -21,7 +22,9 @@ async function getPelicula(slug) {
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const baseUrl = process.env.NEXT_PUBLIC_URL_API || 'http://localhost:3000';
-  const res = await fetch(`${baseUrl}/api/peliculas/${slug}`);
+  const res = await fetch(`${baseUrl}/api/peliculas/${slug}`, {
+    cache: 'no-store',
+  });
 
   if (!res.ok) {
     return { title: 'Película no encontrada' };
@@ -39,17 +42,27 @@ export default async function PeliculaDetallePage({ params }) {
   const pelicula = await getPelicula(slug);
 
   return (
-    <article className="max-w-xl space-y-4 rounded-lg border bg-white p-6 shadow-sm">
-      <h1 className="text-2xl font-bold">
-        {pelicula.titulo} ({pelicula.anio})
-      </h1>
-      <p className="text-gray-700">{pelicula.descripcion}</p>
-      <Link
-        href="/peliculas"
-        className="inline-block text-sm text-blue-600 hover:underline"
-      >
-        ← Volver al listado
-      </Link>
+    <article className="space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <span className="inline-block rounded bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-600">
+            Estreno {pelicula.anio}
+          </span>
+          <h1 className="mt-2 text-2xl font-bold text-slate-900">
+            {pelicula.titulo}
+          </h1>
+        </div>
+        <BotonFavorito />
+      </div>
+      <p className="leading-relaxed text-slate-700">{pelicula.descripcion}</p>
+      <div className="border-t border-slate-100 pt-4">
+        <Link
+          href="/peliculas"
+          className="text-sm font-medium text-indigo-600 hover:underline"
+        >
+          ← Volver al listado
+        </Link>
+      </div>
     </article>
   );
 }
